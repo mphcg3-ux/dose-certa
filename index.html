@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dose Certa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dose Certa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+/* Layout: uma coluna de cartões grandes, um por etapa, pensada para usar com uma mão no curral. Amarelo de brinco como destaque. */
+:root{
+  --bg:#eef1ec; --card:#ffffff; --fg:#17221b; --muted:#56635a; --line:#d3dad2;
+  --brand:#1f4a33; --brand-fg:#ffffff; --tag:#f4c430; --tag-fg:#1d1a05;
+  --ok:#1f7a45; --ok-bg:#e1f2e6; --warn:#8a5a00; --warn-bg:#fff2cc; --bad:#a32020; --bad-bg:#fde3e1;
+  --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1612; --card:#18221c; --fg:#e8eee9; --muted:#9caaa0; --line:#2c3a31;
+  --brand:#2f6b4b; --brand-fg:#ffffff; --tag:#f4c430; --tag-fg:#1d1a05;
+  --ok:#6fd398; --ok-bg:#16301f; --warn:#f3c25a; --warn-bg:#332708; --bad:#ff8a80; --bad-bg:#3a1513; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1612; --card:#18221c; --fg:#e8eee9; --muted:#9caaa0; --line:#2c3a31;
+  --brand:#2f6b4b; --brand-fg:#ffffff; --tag:#f4c430; --tag-fg:#1d1a05;
+  --ok:#6fd398; --ok-bg:#16301f; --warn:#f3c25a; --warn-bg:#332708; --bad:#ff8a80; --bad-bg:#3a1513; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-fg)}
+header.top .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 0}
+h1{font-family:var(--f-disp);font-weight:800;font-size:1.6rem;letter-spacing:.01em;margin:0;display:flex;align-items:center;gap:10px}
+.tagicon{width:26px;height:30px;flex:none}
+.sinal{margin-left:auto;font:700 .85rem var(--f-body);background:var(--tag);color:var(--tag-fg);border-radius:999px;padding:4px 10px;letter-spacing:0}
+.sinal.off{background:#c8382c;color:#fff}
+nav.tabs{display:flex;gap:4px;margin-top:8px}
+nav.tabs button{flex:1;font:600 1rem var(--f-body);background:transparent;color:var(--brand-fg);border:0;border-bottom:4px solid transparent;padding:10px 4px;opacity:.8;cursor:pointer}
+nav.tabs button[aria-selected="true"]{border-bottom-color:var(--tag);opacity:1}
+.note{font-size:.88rem;color:var(--muted);margin:14px 2px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;display:grid;gap:12px}
+.step h2{font-family:var(--f-disp);font-weight:700;font-size:1.3rem;margin:0;display:flex;align-items:center;gap:10px;text-wrap:balance}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tag);color:var(--tag-fg);font:800 1.05rem var(--f-disp);flex:none}
+.step.done .num{background:var(--ok);color:#fff}
+label{font-weight:600;font-size:.95rem}
+input[type=text],input[type=number],input[type=search],select{width:100%;font:600 1.35rem var(--f-body);padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-height:54px}
+select{font-size:1.1rem}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1.05rem var(--f-body);min-height:54px;padding:10px 18px;border-radius:12px;border:2px solid var(--brand);background:var(--card);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-fg)}
+.btn.big{width:100%;font-size:1.25rem;min-height:62px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:24px;height:24px}
+.photo{display:flex;gap:12px;align-items:center}
+.photo img{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.status{font-size:.95rem;color:var(--muted)}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+.brinco-view{display:inline-flex;align-items:center;justify-content:center;min-width:120px;padding:6px 18px;background:var(--tag);color:var(--tag-fg);font:800 2rem var(--f-disp);border-radius:10px 10px 22px 22px;letter-spacing:.04em}
+.dose{background:var(--brand);color:var(--brand-fg);border-radius:14px;padding:16px;display:grid;gap:4px}
+.dose .lbl{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;opacity:.85}
+.dose .val{font:800 3.4rem/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.dose .via{font-weight:700;font-size:1.15rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.98rem}
+.facts dt{color:var(--muted)} .facts dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.alert{border-radius:10px;padding:10px 12px;font-size:.96rem;font-weight:500}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert.bad{background:var(--bad-bg);color:var(--bad)}
+.alert.ok{background:var(--ok-bg);color:var(--ok)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:600;padding:12px;border:2px dashed var(--line);border-radius:10px;cursor:pointer}
+.check input{width:28px;height:28px;flex:none;accent-color:var(--brand)}
+.hist{display:grid;gap:10px;margin-top:14px}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.rec .b{font:800 1.3rem var(--f-disp);background:var(--tag);color:var(--tag-fg);padding:2px 10px;border-radius:6px 6px 14px 14px;grid-row:span 2}
+.rec .m{font-weight:700;min-width:0} .rec .d{font:800 1.3rem var(--f-disp);text-align:right;font-variant-numeric:tabular-nums}
+.rec .s{color:var(--muted);font-size:.88rem;grid-column:2 / 4;min-width:0}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;border:2px dashed var(--line);border-radius:12px;margin-top:14px}
+.med{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.med b{font-size:1.05rem} .med small{color:var(--muted)}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok)}
+.pill.no{background:var(--warn-bg);color:var(--warn)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:90vw}
+.esp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.esp label{position:relative;cursor:pointer}
+.esp input{position:absolute;opacity:0;inset:0}
+.esp span{display:flex;align-items:center;justify-content:center;min-height:54px;border:2px solid var(--line);border-radius:10px;font:700 1.1rem var(--f-body);background:var(--bg)}
+.esp input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
+.esp input:focus-visible+span{outline:3px solid var(--tag);outline-offset:2px}
+.sbform{display:grid;gap:10px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.btn.ouvir{border-color:var(--tag);background:var(--tag);color:var(--tag-fg)}
+.sugs{display:grid;gap:8px}
+.btn.sug{justify-content:flex-start;text-align:left;border-color:var(--tag);font-size:1.1rem}
+.btn.sug.on{background:var(--tag);color:var(--tag-fg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){.step{transition:border-color .2s}}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} body{margin:0} [hidden]{display:none!important} img{max-width:100%}</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1><svg class="tagicon" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 4h20v14c0 6-5 10-10 10S3 24 3 18z" fill="#f4c430"/><circle cx="13" cy="8" r="2.4" fill="#1f4a33"/></svg>Dose Certa<span id="sinal" class="sinal" hidden></span></h1>
+  <nav class="tabs" role="tablist">
+    <button id="tab-aplicar" role="tab" aria-selected="true" data-view="aplicar">Aplicar</button>
+    <button id="tab-hist" role="tab" aria-selected="false" data-view="hist">Histórico</button>
+    <button id="tab-meds" role="tab" aria-selected="false" data-view="meds">Medicamentos</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="v-aplicar">
+  <div class="step" id="s1">
+    <h2><span class="num">1</span>Animal</h2>
+    <label for="in-faz">Fazenda</label>
+    <select id="in-faz" style="font-size:1.1rem;min-height:52px;font-weight:700">
+      <option value="">Escolha a fazenda…</option>
+      <option>FAZENDA ALEGRE</option>
+      <option>FAZENDA PRIMAVERA</option>
+      <option>FAZENDA VALE DA SERRA</option>
+      <option>FAZENDA SANTA RITA</option>
+      <option>ARRENDAMENTO</option>
+    </select>
+    <label for="in-func">Quem está aplicando</label>
+    <input id="in-func" type="text" autocomplete="name" placeholder="Seu nome" style="font-size:1.1rem;min-height:48px">
+    <div class="esp" role="radiogroup" aria-label="Espécie">
+      <label><input type="radio" name="esp" id="esp-bov" value="Bovino"><span>Bovino</span></label>
+      <label><input type="radio" name="esp" id="esp-equ" value="Equino"><span>Equino</span></label>
+      <label><input type="radio" name="esp" id="esp-ovi" value="Ovino"><span>Ovino</span></label>
+    </div>
+    <div id="id-brinco" class="sbform">
+      <div class="photo">
+        <button class="btn" id="btn-foto-brinco" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar brinco</button>
+        <img id="img-brinco" alt="Foto do brinco" hidden>
+      </div>
+      <input id="f-brinco" type="file" accept="image/*" capture="environment" hidden>
+      <div class="status" id="st-brinco">Tire a foto ou digite o número abaixo.</div>
+    </div>
+    <div id="id-animal" class="sbform" hidden>
+      <div class="photo">
+        <button class="btn" id="btn-foto-animal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar o animal</button>
+        <img id="img-animal" alt="Foto do animal" hidden>
+      </div>
+      <input id="f-animal" type="file" accept="image/*" capture="environment" hidden>
+      <div class="status" id="st-animal">Equino e ovino não têm brinco: tire uma foto do animal inteiro, de lado.</div>
+    </div>
+    <label for="in-brinco" id="lbl-brinco">Número do brinco (confira)</label>
+    <input id="in-brinco" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: 1234">
+  </div>
+
+  <div class="step" id="s2">
+    <h2><span class="num">2</span>Peso</h2>
+    <label for="in-peso">Peso em kg</label>
+    <input id="in-peso" type="number" inputmode="decimal" min="1" max="1500" step="0.5" placeholder="Ex.: 380">
+    <div class="status" id="st-peso"></div>
+  </div>
+
+  <div class="step" id="s3">
+    <h2><span class="num">3</span>Medicamento</h2>
+    <div class="photo">
+      <button class="btn" id="btn-foto-med" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar rótulo</button>
+      <img id="img-med" alt="Foto do medicamento" hidden>
+    </div>
+    <input id="f-med" type="file" accept="image/*" capture="environment" hidden>
+    <div class="status" id="st-med">Tire a foto do frasco ou escolha na lista.</div>
+    <div class="sugs" id="sugestoes" hidden></div>
+    <label for="in-med">Medicamento (confira)</label>
+    <select id="in-med"><option value="">Escolha o medicamento…</option></select>
+    <div id="sb-form" class="sbform" hidden>
+      <div class="alert warn">Este remédio não está na lista. Tire foto da bula (o papel que vem dentro da caixa), na parte “Modo de usar” ou “Posologia”. Pode tirar até 4 fotos.</div>
+      <div class="row">
+        <button class="btn" id="btn-foto-bula" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar a bula</button>
+        <div id="sb-thumbs" class="thumbs"></div>
+      </div>
+      <input id="f-bula" type="file" accept="image/*" capture="environment" hidden>
+      <button class="btn primary" id="btn-ler-bula" type="button" disabled>Ler a bula e calcular</button>
+      <div class="status" id="st-bula">Depois de tirar as fotos, toque em “Ler a bula e calcular”.</div>
+      <div class="sugs" id="bula-doses" hidden></div>
+      <label for="sb-nome">Nome do remédio</label>
+      <input id="sb-nome" type="text" autocomplete="off" placeholder="Como está no rótulo">
+      <label for="sb-via">Via de aplicação</label>
+      <input id="sb-via" type="text" autocomplete="off" list="vias" placeholder="Ex.: Subcutânea">
+      <datalist id="vias"><option value="Subcutânea"><option value="Intramuscular"><option value="Intravenosa"><option value="Oral"><option value="Tópica (pour on)"><option value="Intramamária"></datalist>
+      <div class="row">
+        <div style="flex:1 1 140px;display:grid;gap:6px"><label for="sb-car">Carência abate (dias)</label><input id="sb-car" type="number" inputmode="numeric" min="0" placeholder="Ex.: 30"></div>
+        <div style="flex:1 1 140px;display:grid;gap:6px"><label for="sb-leite">Carência leite (dias)</label><input id="sb-leite" type="number" inputmode="numeric" min="0" placeholder="Se houver"></div>
+      </div>
+      <label class="check" for="sb-salvar"><input type="checkbox" id="sb-salvar" checked><span>Salvar este remédio na lista para as próximas vezes</span></label>
+    </div>
+  </div>
+
+  <div class="step" id="s4">
+    <h2><span class="num">4</span>Dose para aplicar</h2>
+    <div id="resultado"><div class="status">Preencha brinco, peso e medicamento para ver a dose.</div></div>
+  </div>
+</section>
+
+<section id="v-hist" hidden>
+  <div class="row" style="margin-top:14px">
+    <input id="busca" type="search" placeholder="Buscar brinco ou medicamento" style="flex:1 1 220px">
+    <button class="btn" id="btn-csv" type="button">Baixar planilha</button>
+  </div>
+  <div class="note" id="st-hist">Carregando registros…</div>
+  <div class="hist" id="lista"></div>
+</section>
+
+<section id="v-meds" hidden>
+  <p class="note">Base de bulas usada no cálculo (fica na aba “Bulas” da planilha da fazenda). <span id="n-meds"></span> “Calcula sozinho” quer dizer que a bula dá a dose por peso. Os outros mostram o texto da bula e o funcionário digita a dose.</p>
+  <div class="hist" id="lista-meds"></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="tesseract/tesseract.min.js"></script>
+<script>
+let BULAS = [];
+// ===== Lógica (sem dependências) =====
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 3500); }
+
+// Cálculo da dose a partir da bula
+function calcular(med, peso, esp) {
+  if (!med || !(peso > 0)) return null;
+  let bruto;
+  if (med.semBula) { if (med.porKg) bruto = peso * med.porKg; else if (med.doseFixa) bruto = med.doseFixa; else return null; }
+  else { if (!dosePorKgValida(med, esp)) return null; bruto = peso * med.porKg; }
+  const r = { bruto, avisos: [] };
+  if (med.maxTotal && bruto > med.maxTotal) { r.avisos.push(`A bula limita a ${fmt(med.maxTotal, 0)} ${med.unid} por animal. Dose ajustada para o máximo.`); bruto = med.maxTotal; }
+  const casas = bruto < 2 ? 2 : 1;
+  r.dose = Math.round(bruto * 10 ** casas) / 10 ** casas;
+  r.casas = casas;
+  if (med.maxLocal && r.dose > med.maxLocal) {
+    const n = Math.ceil(r.dose / med.maxLocal);
+    r.locais = n;
+    r.avisos.push(`A bula permite no máximo ${fmt(med.maxLocal, med.maxLocal % 1 ? 1 : 0)} mL por ponto. Divida em ${n} pontos de aplicação (≈ ${fmt(r.dose / n, 1)} mL cada).`);
+  }
+  if (med.aviso) r.avisos.push(med.aviso);
+  return r;
+}
+function liberacao(txt, desde) {
+  const m = /^\s*(\d+)\s*(dias|horas)\s*$/i.exec(txt || "");
+  if (!m) return null;
+  const d = new Date(desde); const n = +m[1];
+  if (/horas/i.test(m[2])) d.setHours(d.getHours() + n); else d.setDate(d.getDate() + n);
+  return d;
+}
+const dataBR = (d) => d.toLocaleDateString("pt-BR");
+
+// ===== Espécie =====
+const RX_ESP = { Bovino: /\bbovin/i, Equino: /\bequin/i, Ovino: /\bovin/i };
+const RX_QUALQUER = /bovin|equin|ovin|su[ií]n|caprin|bubalin/i;
+const indicado = (med, esp) => !!(med && esp && RX_ESP[esp].test(med.esp));
+// A dose por kg da base vale para esta espécie?
+function dosePorKgValida(med, esp) {
+  if (med.porKg == null) return false;
+  if (med.kgEsp && med.kgEsp !== esp) return false;
+  const segs = med.dose.split(";").map((s) => s.trim());
+  const daEsp = segs.find((s) => RX_ESP[esp].test(s));
+  if (daEsp) return !/ver bula/i.test(daEsp);
+  return !RX_QUALQUER.test(segs[0]);
+}
+// Pega só o trecho da carência que vale para a espécie
+function carenciaPara(txt, esp) {
+  if (!txt) return "-";
+  const segs = txt.split(";").map((s) => s.trim());
+  const s = segs.find((x) => RX_ESP[esp].test(x));
+  if (s) return s.replace(/^[A-Za-zÀ-ú\/ ]*?(bovinos|equinos|ovinos|su[ií]nos)(\/[a-zà-ú]+)?\s*:?\s*/i, "") || s;
+  return txt;
+}
+const espAtual = () => (document.querySelector('input[name="esp"]:checked') || {}).value || "";
+function montarSelect() {
+  const sel = $("in-med"), atual = sel.value, esp = espAtual();
+  sel.replaceChildren(el("option", { value: "", text: esp ? "Escolha o medicamento…" : "Escolha a espécie primeiro…" }));
+  const todosOrd = [...BULAS].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const daFaz = todosOrd.filter((m) => m.prot);
+  if (daFaz.length) {
+    const g0 = el("optgroup", { label: "Usados na fazenda (protocolo)" });
+    daFaz.forEach((m) => g0.append(el("option", { value: m.nome, text: m.nome + (esp && !indicado(m, esp) ? " (fora da bula)" : "") })));
+    sel.append(g0);
+  }
+  const ord = todosOrd.filter((m) => !m.prot);
+  const ok = esp ? ord.filter((m) => indicado(m, esp)) : ord;
+  const g1 = el("optgroup", { label: esp ? `Outros indicados para ${esp.toLowerCase()}` : "Outros" });
+  ok.forEach((m) => g1.append(el("option", { value: m.nome, text: m.nome + (esp && !dosePorKgValida(m, esp) ? " (dose da bula)" : "") })));
+  sel.append(g1);
+  if (esp) {
+    const g2 = el("optgroup", { label: `Não indicados para ${esp.toLowerCase()}` });
+    ord.filter((m) => !indicado(m, esp)).forEach((m) => g2.append(el("option", { value: m.nome, text: m.nome + " (fora da bula)" })));
+    sel.append(g2);
+  }
+  if (EXTRAS.length) {
+    const g3 = el("optgroup", { label: "Cadastrados na fazenda (sem bula)" });
+    [...EXTRAS].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).forEach((m) => g3.append(el("option", { value: m.nome, text: m.nome + " (sem bula)" })));
+    sel.append(g3);
+  }
+  sel.append(el("option", { value: SEM_BULA, text: "Outro remédio (não está na lista)" }));
+  if (atual) sel.value = atual;
+  $("sb-form").hidden = sel.value !== SEM_BULA;
+}
+
+// ===== Remédios sem bula (cadastrados na fazenda) =====
+const SEM_BULA = "__sem_bula__";
+let EXTRAS = [];
+const num = (v) => (typeof v === "number" && isFinite(v) && v > 0 ? v : null);
+const extraParaMed = (p) => ({ nome: p.nome, fab: "Cadastrado na fazenda", cat: "Lido da bula por foto", pa: p.principio || "", esp: p.especies || "-",
+  dose: p.doseTexto || "Sem bula no app (digitar a dose)", porKg: num(p.porKg), doseFixa: num(p.doseFixa), unid: p.unid || "mL", via: p.via || "-",
+  carAbate: p.carAbate || "", carLeite: p.carLeite || "", maxLocal: num(p.maxLocal), maxTotal: num(p.maxTotal), aviso: p.obs || "",
+  fonte: p.lida ? "Bula lida por foto (confira)" : "Digitado na fazenda", semBula: true, lida: !!p.lida, id: p.id });
+const medParaSalvar = (m) => ({ nome: m.nome, principio: m.pa, especies: m.esp, doseTexto: m.dose, porKg: m.porKg, doseFixa: m.doseFixa, unid: m.unid, via: m.via,
+  carAbate: m.carAbate, carLeite: m.carLeite, maxLocal: m.maxLocal, maxTotal: m.maxTotal, obs: m.aviso, lida: m.lida });
+const todos = () => [...BULAS, ...EXTRAS];
+function acharMed(nome) {
+  if (nome === SEM_BULA) {
+    const n = $("sb-nome").value.trim(), via = $("sb-via").value;
+    if (!n || !via) return null;
+    const c = $("sb-car").value, l = $("sb-leite").value, L = S.bula || {};
+    return extraParaMed({ ...L, nome: n.slice(0, 60), via: via.slice(0, 60), carAbate: c !== "" ? `${+c} dias` : (L.carTexto || "Não informada"), carLeite: l !== "" ? `${+l} dias` : (L.leiteTexto || "Não informada"),
+      especies: L.especies || (espAtual() ? espAtual() + "s" : "-") });
+  }
+  return todos().find((m) => m.nome === nome) || null;
+}
+
+// ===== Estado =====
+const S = { med: null, fotoBrinco: null, fotoMed: null, conferido: false, fotosBula: [], bula: null };
+// ===== Versão Google: servidor = Google Apps Script; leitura de foto no próprio celular =====
+// ===== Versão que funciona sem internet =====
+// Tudo é gravado primeiro no celular (fila). Quando tem sinal, a fila sobe para a planilha "Dose Certa" (Google Apps Script).
+const API = "https://script.google.com/macros/s/AKfycbwt7ptHYGOVxBiCVpu84opPpW6ui6pcaQmt5A8qgoqn-7fYCW5Uxpjt9XnQFqsM1u4-IA/exec";
+const NO_GOOGLE = true; // a leitura de foto e a planilha continuam as mesmas
+const servidor = async (fn, ...args) => {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const resp = await fetch(API, { method: "POST", body: JSON.stringify({ fn, args }), signal: ctl.signal });
+    const j = await resp.json();
+    if (!j || !j.ok) throw new Error((j && j.erro) || "erro no servidor");
+    return j.r;
+  } finally { clearTimeout(t); }
+};
+const novoId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).slice(-8);
+// Banco do celular (IndexedDB): aguenta fotos, ao contrário do localStorage
+const bd = new Promise((ok, err) => {
+  const r = indexedDB.open("dose-certa", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("fila", { keyPath: "seq", autoIncrement: true });
+  r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error);
+});
+async function filaOp(modo, fn) {
+  const db = await bd;
+  return new Promise((ok, err) => {
+    const tx = db.transaction("fila", modo), st = tx.objectStore("fila"); let res;
+    Promise.resolve(fn(st, (v) => (res = v))).catch(err);
+    tx.oncomplete = () => ok(res); tx.onerror = () => err(tx.error); tx.onabort = () => err(tx.error);
+  });
+}
+const filaPor = (item) => filaOp("readwrite", (st) => { st.add({ ...item, criado: Date.now() }); });
+const filaTodos = () => filaOp("readonly", (st, ret) => { const q = st.getAll(); q.onsuccess = () => ret(q.result || []); });
+const filaApagar = (seq) => filaOp("readwrite", (st) => { st.delete(seq); });
+async function filaTirar(id) { // tira da fila uma aplicação que ainda não subiu
+  const item = (await filaTodos()).find((x) => x.tipo === "gravar" && x.id === id);
+  if (!item) return false;
+  await filaApagar(item.seq); return true;
+}
+const linksFotos = () => { try { return JSON.parse(localStorage.getItem("dose_links") || "{}"); } catch { return {}; } };
+let sincronizando = false;
+async function sincronizar() {
+  if (sincronizando) return; sincronizando = true;
+  try {
+    let itens = await filaTodos();
+    if (!itens.length) { mostrarSinal(0); return; }
+    if (!navigator.onLine) { mostrarSinal(itens.length); return; }
+    const links = linksFotos();
+    for (const it of itens) {
+      if (it.tipo === "gravar") {
+        const d = { ...it.dados };
+        if (d.refFotosBula) { if (links[d.refFotosBula]) d.fotosBulaLinks = links[d.refFotosBula]; delete d.refFotosBula; }
+        const r = await servidor("gravar", d);
+        if (r && r.fotosBula) { links[it.id] = r.fotosBula; localStorage.setItem("dose_links", JSON.stringify(links)); }
+        const reg = registros.find((x) => x.id === it.id);
+        if (reg) { reg.pendente = false; if (r && r.foto) reg.foto = r.foto; }
+      } else if (it.tipo === "remedio") {
+        const p = { ...it.dados };
+        if (it.refFotosBula && links[it.refFotosBula]) p.fotosBula = links[it.refFotosBula];
+        await servidor("salvarRemedio", p);
+      } else if (it.tipo === "anular") {
+        await servidor("anular", it.dados);
+      }
+      await filaApagar(it.seq);
+      itens = itens.filter((x) => x !== it);
+      mostrarSinal(itens.length);
+    }
+    renderHist(); salvarCache();
+  } catch (e) {
+    try { mostrarSinal((await filaTodos()).length); } catch {}
+  } finally { sincronizando = false; }
+}
+function mostrarSinal(n) {
+  const s = $("sinal"); if (!s) return;
+  const off = !navigator.onLine;
+  if (!n && !off) { s.hidden = true; return; }
+  s.hidden = false; s.className = "sinal" + (off ? " off" : "");
+  s.textContent = (off ? "Sem sinal" : "Enviando") + (n ? ` · ${n} na fila` : "");
+}
+function salvarCache() {
+  try { localStorage.setItem("dose_cache_reg", JSON.stringify(registros.filter((r) => !r.pendente).slice(0, 300))); } catch {}
+}
+
+const tts = "speechSynthesis" in window ? {
+  speak: (texto) => new Promise((ok, err) => {
+    const u = new SpeechSynthesisUtterance(texto); u.lang = "pt-BR"; u.rate = 0.9;
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find((x) => /^pt[-_]BR/i.test(x.lang)) || vs.find((x) => /^pt/i.test(x.lang));
+    if (v) u.voice = v;
+    u.onend = ok; u.onerror = err; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }),
+} : null;
+const fazenda = () => { try { return (localStorage.getItem("dose_fazenda") || "").slice(0, 40); } catch { return ""; } };
+const funcionario = () => { try { return (localStorage.getItem("dose_funcionario") || "").slice(0, 40); } catch { return ""; } };
+let registros = [], modoLocal = false;
+
+// Lista de medicamentos
+function preencherSelect() {
+  montarSelect();
+  const lm = $("lista-meds"); lm.replaceChildren();
+  [...EXTRAS].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).forEach((m) => {
+    lm.append(el("div", { class: "med" },
+      el("div", { class: "row" }, el("b", { text: m.nome }), el("span", { class: "pill no", text: m.lida ? "Bula lida por foto" : "Digitado na fazenda" })),
+      el("small", { text: m.esp }),
+      el("div", { text: "Dose: " + m.dose }),
+      el("div", { text: "Via: " + m.via }),
+      el("small", { text: `Carência abate: ${m.carAbate || "-"} · leite: ${m.carLeite || "-"}` })));
+  });
+  $("n-meds").textContent = `${BULAS.length} produtos, ${BULAS.filter((m) => m.porKg != null).length} calculam a dose sozinhos.`;
+  [...BULAS].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).forEach((m) => {
+    lm.append(el("div", { class: "med" },
+      el("div", { class: "row" }, el("b", { text: m.nome }), el("span", { class: m.porKg == null ? "pill no" : "pill", text: m.porKg == null ? "Ver bula" : "Calcula sozinho" })),
+      el("small", { text: `${m.fab} · ${m.cat} · ${m.esp}` }),
+      m.prot ? el("div", { text: "Protocolo da fazenda: " + m.prot }) : null,
+      el("div", { text: "Dose: " + m.dose }),
+      el("div", { text: "Via: " + m.via }),
+      el("small", { text: `Carência abate: ${m.carAbate || "-"} · leite: ${m.carLeite || "-"}` })));
+  });
+}
+
+// ===== Fotos =====
+async function reduzir(file) {
+  const img = await createImageBitmap(file).catch(() => null);
+  if (!img) return file;
+  const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((ok) => c.toBlob((b) => ok(b || file), "image/jpeg", 0.85));
+}
+function mostrarFoto(imgEl, blob) { imgEl.src = URL.createObjectURL(blob); imgEl.hidden = false; }
+
+// ----- Leitura de texto no celular (Tesseract, grátis) -----
+let ocrWorker = null;
+async function ocr() {
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) throw new Error("sem_ocr");
+  ocrWorker = await Tesseract.createWorker("por", 1, window.OCR_CAMINHOS || {
+    workerPath: new URL("tesseract/worker.min.js", location.href).href,
+    corePath: new URL("tesseract", location.href).href,
+    langPath: new URL("tesseract", location.href).href,
+  });
+  return ocrWorker;
+}
+// deixa a foto em tons de cinza e com mais contraste
+async function prepararParaLeitura(blob) {
+  const img = await createImageBitmap(blob);
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { let y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; y = Math.max(0, Math.min(255, (y - 128) * 1.5 + 128)); p[i] = p[i + 1] = p[i + 2] = y; }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+// escolhe os remédios da lista cujo nome aparece no texto lido
+const GENERICAS = new Set(["injetavel", "solucao", "pour", "on", "plus", "gel", "oral", "composto", "vet", "veterinario", "la", "lp", "de", "da", "do", "ml", "suspensao", "uso", "b12", "ppu", "po"]);
+function casarRemedios(texto, lista) {
+  const t = semAcento(texto).replace(/[^a-z0-9%]+/g, " ");
+  const palavras = t.split(" ").filter((w) => w.length >= 2);
+  const junto = t.replace(/ /g, "");
+  const notas = [];
+  for (const m of lista) {
+    const toks = semAcento(m.nome).replace(/[^a-z0-9%]+/g, " ").split(" ").filter((w) => w.length >= 2);
+    const fortes = toks.filter((w) => !GENERICAS.has(w) && w.length >= 3);
+    if (!fortes.length) continue;
+    let pontos = 0;
+    for (const w of fortes) {
+      if (palavras.includes(w)) pontos += 1;
+      else if (palavras.some((p) => (w.length >= 5 && lev(p, w) <= 1) || (w.length >= 7 && lev(p, w) <= 2))) pontos += 0.8;
+    }
+    let nota = pontos / fortes.length;
+    if (nota < 1 && fortes.join("").length >= 5 && junto.includes(fortes.join(""))) nota = 1;
+    for (const w of toks) {
+      if (fortes.includes(w)) continue;
+      if (GENERICAS.has(w)) nota += palavras.includes(w) ? 0.05 : -0.05;
+      else if (palavras.includes(w)) nota += 0.1; // pedaço curto do nome (ex.: "OF", "LA") apareceu
+    }
+    if (nota >= 0.6) notas.push({ m, nota });
+  }
+  return notas.sort((x, y) => y.nota - x.nota).slice(0, 3).map((x) => x.m);
+}
+// pega o código mais provável do brinco (o número maior impresso)
+function codigoBrinco(res) {
+  const palavras = (res.data.words || []).map((w) => ({ t: w.text.replace(/[^0-9A-Za-z-]/g, ""), c: w.confidence, h: w.bbox ? w.bbox.y1 - w.bbox.y0 : 0 }))
+    .filter((w) => /\d{2,}/.test(w.t) && w.c > 30);
+  if (!palavras.length) { const m = (res.data.text || "").match(/\d{2,}/g); return m ? m.sort((a, b) => b.length - a.length)[0] : ""; }
+  palavras.sort((a, b) => b.h - a.h || b.c - a.c);
+  return palavras[0].t.toUpperCase();
+}
+
+async function lerBrinco(file) {
+  const st = $("st-brinco");
+  const blob = await reduzir(file); mostrarFoto($("img-brinco"), blob); S.fotoBrinco = blob;
+  st.className = "status"; st.textContent = ocrWorker ? "Lendo o número do brinco…" : "Preparando a leitura (só na primeira vez, pode levar uns segundos)…";
+  try {
+    const w = await ocr();
+    st.textContent = "Lendo o número do brinco…";
+    await w.setParameters({ tessedit_char_whitelist: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-", tessedit_pageseg_mode: "11" });
+    const res = await w.recognize(await prepararParaLeitura(blob));
+    const n = codigoBrinco(res).slice(0, 30);
+    if (n) { $("in-brinco").value = n; atualizar(); st.className = "status bad"; st.textContent = "Li o número " + n + ". Confira com o brinco e corrija se precisar."; }
+    else { st.className = "status bad"; st.textContent = "Não consegui ler. Tire outra foto mais de perto ou digite o número."; }
+  } catch (e) { console.log(e); st.className = "status bad"; st.textContent = "Leitura da foto indisponível agora. Digite o número."; }
+}
+
+async function lerMedicamento(file) {
+  const st = $("st-med"), box = $("sugestoes");
+  const blob = await reduzir(file); mostrarFoto($("img-med"), blob); box.replaceChildren(); box.hidden = true;
+  st.className = "status"; st.textContent = ocrWorker ? "Lendo o rótulo…" : "Preparando a leitura (só na primeira vez, pode levar uns segundos)…";
+  try {
+    const w = await ocr();
+    st.textContent = "Lendo o rótulo…";
+    await w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "11" });
+    const res = await w.recognize(await prepararParaLeitura(blob));
+    const achados = casarRemedios(res.data.text || "", todos());
+    if (!achados.length) { st.className = "status bad"; st.textContent = "Não reconheci o remédio. Escolha na lista abaixo ou escolha “Outro remédio”."; return; }
+    st.className = "status"; st.textContent = achados.length === 1 ? "É este remédio? Toque para confirmar." : "Qual destes é o remédio? Toque no certo.";
+    achados.forEach((m) => {
+      const b = el("button", { class: "btn sug", type: "button", text: m.nome });
+      b.addEventListener("click", () => {
+        $("in-med").value = m.nome; box.hidden = true;
+        const fora = espAtual() && !m.semBula && !indicado(m, espAtual());
+        st.className = fora ? "status bad" : "status ok";
+        st.textContent = fora ? `Atenção: a bula de ${m.nome} não indica para ${espAtual().toLowerCase()}.` : `${m.nome} confirmado.`;
+        atualizar();
+      });
+      box.append(b);
+    });
+    box.hidden = false;
+  } catch (e) { console.log(e); st.className = "status bad"; st.textContent = "Leitura da foto indisponível agora. Escolha na lista."; }
+}
+
+// ----- Base de bulas vinda da planilha (aba "Bulas"): converte cada linha para o formato do cálculo -----
+function converterBula(r) {
+  const num = (s) => parseFloat(String(s).replace(",", "."));
+  let raw = String(r.dose_mL_por_kg || "").trim(), unid = "mL", v = null, aviso = "", kgEsp = null;
+  if (raw) {
+    if (/g\/kg/.test(raw) && !/mL/.test(raw)) { unid = "g"; raw = raw.replace(/^[^\d]*/, "").replace("g/kg", ""); }
+    if (/ ou /.test(raw)) aviso = "Bula tem mais de um esquema de dose. Confira na bula qual usar.";
+    else {
+      const m = raw.match(/\d+(?:,\d+)?/); v = m ? num(m[0]) : null;
+      const fx = raw.match(/(\d+(?:,\d+)?)\s*-\s*(\d+(?:,\d+)?)/);
+      if (fx) aviso = `A bula dá uma faixa (${fx[1]} a ${fx[2]} ${unid}/kg). Calculado com a menor dose.`;
+      if (raw.includes("(")) {
+        const nota = raw.slice(raw.indexOf("(") + 1, raw.lastIndexOf(")"));
+        if (/\bbovin/i.test(nota)) kgEsp = "Bovino"; else if (/\bequin/i.test(nota)) kgEsp = "Equino"; else if (/\bovin/i.test(nota)) kgEsp = "Ovino";
+        aviso = (aviso ? aviso + " " : "") + "Dose calculada para: " + nota + ".";
+      }
+      if (v != null && v > 2) { v = null; aviso = "Dose por kg da bula é de solução diluída. Confira na bula."; }
+    }
+  }
+  const d = String(r.dose || "");
+  const mt = d.match(/máx\.?\s*(\d+(?:,\d+)?)\s*mL(?!\s*por local)/), ml = d.match(/máx\.?\s*(\d+(?:,\d+)?)\s*mL\s*por local/);
+  return { nome: String(r.nome || "").trim(), fab: r.fabricante || "", cat: r.categoria || "", pa: r.principio_ativo || "", esp: r.especies || "", dose: d,
+    porKg: v, unid, via: r.via || "", carAbate: r.carencia_abate || "", carLeite: r.carencia_leite || "", apres: r.apresentacao || "",
+    maxTotal: mt ? num(mt[1]) : null, maxLocal: ml ? num(ml[1]) : null, aviso, kgEsp, prot: String(r.protocolo || "").trim(), fonte: "Bula do fabricante (" + (r.fabricante || "-") + ")" };
+}
+
+// ----- Leitura da BULA pela foto, no próprio celular -----
+// Procura no texto lido: dose por peso (ex.: "1 mL para cada 50 kg"), via, carência e limite por ponto.
+function lerTextoDaBula(texto, esp) {
+  const t = semAcento(texto).replace(/\s+/g, " ").replace(/(\d) ?[,.] ?(\d)/g, "$1,$2").replace(/\bm ?l\b/g, "ml");
+  const n = (s) => parseFloat(String(s).replace(",", "."));
+  const CHAVES = { Bovino: /\b(bovin|bezerr|vaca|novilh|garrot|boi\b)/g, Equino: /\b(equin|cavalo|egua|potr)/g, Ovino: /\b(ovin|carneir|ovelha|cordeir)/g };
+  // qual espécie é citada mais perto, antes da posição i
+  const especieAntes = (i, janela = 150) => {
+    const trecho = t.slice(Math.max(0, i - janela), i); let melhor = null, pos = -1;
+    for (const [e, rx] of Object.entries(CHAVES)) { rx.lastIndex = 0; let x; while ((x = rx.exec(trecho))) if (x.index > pos) { pos = x.index; melhor = e; } }
+    return melhor;
+  };
+  const doses = [];
+  const add = (porKg, i, trecho) => { if (porKg > 0 && porKg <= 2) doses.push({ porKg, i, trecho: trecho.trim(), daEsp: especieAntes(i) === esp, outraEsp: !!especieAntes(i) && especieAntes(i) !== esp }); };
+  let m;
+  const rx1 = /(\d+(?:,\d+)?) ?ml (?:de [a-z ]{0,25})?(?:para cada|por cada|a cada|cada|por|para|\/|p\/) ?(\d+(?:,\d+)?) ?kg/g;
+  while ((m = rx1.exec(t))) add(n(m[1]) / n(m[2]), m.index, m[0]);
+  const rx2 = /(\d+(?:,\d+)?) ?ml ?(?:\/|por) ?kg/g;
+  while ((m = rx2.exec(t))) add(n(m[1]), m.index, m[0]);
+  // remove repetidos
+  const unicas = [];
+  for (const d of doses) if (!unicas.some((u) => Math.abs(u.porKg - d.porKg) < 1e-6)) unicas.push(d); else if (d.daEsp) unicas.find((u) => Math.abs(u.porKg - d.porKg) < 1e-6).daEsp = true;
+  unicas.sort((a, b) => (b.daEsp - a.daEsp) || (a.outraEsp - b.outraEsp) || (a.i - b.i));
+  const vias = [["subcutane", "Subcutânea"], ["intramuscular", "Intramuscular"], ["intravenos", "Intravenosa"], ["endovenos", "Intravenosa"], ["pour", "Tópica (pour on)"], ["dorso", "Tópica (pour on)"], ["via oral", "Oral"], ["intramamari", "Intramamária"]];
+  const achadas = vias.map(([k, nome]) => ({ nome, i: t.indexOf(k) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i);
+  const via = (achadas.find((x) => especieAntes(x.i) === esp) || achadas[0] || {}).nome || "";
+  const ini = t.search(/carencia|periodo de retirada/), secao = ini >= 0 ? t.slice(ini, ini + 400) : "";
+  const car = (rx) => {
+    // 1) dentro do trecho de carência, número que vem logo depois da espécie: "bovinos 122 dias"
+    const base = rx === "leite" ? secao.slice(Math.max(0, secao.indexOf("leite"))) : secao;
+    if (base) {
+      const k = CHAVES[esp]; k.lastIndex = 0; let x;
+      while ((x = k.exec(base))) { const y = base.slice(x.index, x.index + 40).match(/^[a-z]*\s*:?\s*(\d+) ?(dias|horas)/); if (y) return { v: +y[1], u: y[2] }; }
+      const z = base.match(new RegExp(rx + "[^.;]{0,60}?(\\d+) ?(dias|horas)"));
+      if (z) return { v: +z[1], u: z[2] };
+    }
+    const w = t.match(new RegExp(rx + "[^.;]{0,60}?(\\d+) ?(dias|horas)"));
+    return w ? { v: +w[1], u: w[2] } : null;
+  };
+  const cA = car("(?:abate|carne|consumo)"), cL = car("leite");
+  if (cL && cA && cL.v === cA.v && !/leite[^.;]{0,60}\d+ ?(dias|horas)/.test(secao)) cL.v = null;
+  const proibidoLeite = /(?:nao|proibid)[^.]{0,50}(?:lactacao|leite)/.test(t);
+  const mloc = t.match(/(?:maximo|max\.?|nao (?:aplicar|exceder|ultrapassar)[a-z ]{0,20})[^.]{0,30}?(\d+(?:,\d+)?) ?ml (?:por|em cada) ?(?:ponto|local)/);
+  return { doses: unicas.slice(0, 4), via, cA, cL: cL && cL.v != null ? cL : null, proibidoLeite, maxLocal: mloc ? n(mloc[1]) : null, tamanho: t.length };
+}
+
+async function lerBula() {
+  const st = $("st-bula"), esp = espAtual();
+  if (!esp) { st.className = "status bad"; st.textContent = "Escolha a espécie no passo 2 antes de ler a bula."; return; }
+  if (!S.fotosBula.length) return;
+  const btn = $("btn-ler-bula"); btn.disabled = true; st.className = "status";
+  try {
+    st.textContent = ocrWorker ? "Lendo a bula…" : "Preparando a leitura (só na primeira vez)…";
+    const w = await ocr();
+    await w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" });
+    let texto = "";
+    for (let k = 0; k < S.fotosBula.length; k++) {
+      st.textContent = `Lendo a bula: foto ${k + 1} de ${S.fotosBula.length}… (pode levar uns 20 segundos)`;
+      const res = await w.recognize(await prepararParaLeitura(S.fotosBula[k]));
+      texto += "\n" + (res.data.text || "");
+    }
+    const r = lerTextoDaBula(texto, esp);
+    S.bulaTexto = texto;
+    mostrarDosesLidas(r);
+    if (!r.doses.length) {
+      st.className = "status bad";
+      st.textContent = r.tamanho < 80 ? "Não consegui ler a bula. Tire a foto mais de perto, com boa luz e o papel bem esticado." : "Li a bula, mas não achei a dose por peso (mL por kg). Tire foto da parte “Modo de usar / Posologia” ou digite a dose.";
+    } else { st.className = "status ok"; st.textContent = "Bula lida. Confira a dose no passo 4."; }
+    if (r.via && !$("sb-via").value) $("sb-via").value = r.via;
+    if (r.cA && $("sb-car").value === "") $("sb-car").value = r.cA.u === "horas" ? Math.ceil(r.cA.v / 24) : r.cA.v;
+    if (r.cL && $("sb-leite").value === "") $("sb-leite").value = r.cL.u === "horas" ? Math.ceil(r.cL.v / 24) : r.cL.v;
+    S.bula = { lida: r.doses.length > 0, porKg: r.doses[0] ? r.doses[0].porKg : null, maxLocal: r.maxLocal, especies: esp + "s",
+      doseTexto: r.doses[0] ? "Lido na bula: “" + r.doses[0].trecho + "”" : "", leiteTexto: r.proibidoLeite && !r.cL ? "Proibido em lactação (lido na bula)" : "" };
+    atualizar();
+    if (r.doses.length) $("s4").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { console.log(e); st.className = "status bad"; st.textContent = "Leitura da bula indisponível agora. Digite a dose no passo 4."; }
+  btn.disabled = false;
+}
+// Mostra as doses achadas para o funcionário tocar na certa (quando há mais de uma)
+function mostrarDosesLidas(r) {
+  const box = $("bula-doses"); box.replaceChildren(); box.hidden = r.doses.length < 2;
+  if (r.doses.length < 2) return;
+  box.append(el("div", { class: "status", text: "A bula tem mais de uma dose. Toque na que vale para este animal:" }));
+  r.doses.forEach((d, k) => {
+    const b = el("button", { class: "btn sug" + (k === 0 ? " on" : ""), type: "button", text: "“" + d.trecho + "”" + (d.daEsp ? "  ← " + espAtual().toLowerCase() : "") });
+    b.addEventListener("click", () => {
+      box.querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+      S.bula.porKg = d.porKg; S.bula.doseTexto = "Lido na bula: “" + d.trecho + "”"; S.bula.lida = true; atualizar();
+    });
+    box.append(b);
+  });
+}
+// ===== Resultado =====
+function ajustarIdentificacao() {
+  const e = espAtual(), bov = e !== "Equino" && e !== "Ovino";
+  $("id-brinco").hidden = !bov; $("id-animal").hidden = bov;
+  $("lbl-brinco").textContent = bov ? "Número do brinco (confira)" : "Nome ou sinal do animal (opcional)";
+  $("in-brinco").placeholder = bov ? "Ex.: 1234" : "Ex.: Tordilho, égua baia";
+}
+async function fotoAnimal(file) {
+  const blob = await reduzirPara(file, 900);
+  S.fotoAnimal = blob; mostrarFoto($("img-animal"), blob);
+  $("st-animal").className = "status ok"; $("st-animal").textContent = "Foto do animal pronta. Ela vai junto com o registro.";
+  atualizar();
+}
+async function reduzirPara(file, max) {
+  const img = await createImageBitmap(file).catch(() => null);
+  if (!img) return file;
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((ok) => c.toBlob((b) => ok(b || file), "image/jpeg", 0.8));
+}
+const paraBase64 = (blob) => new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = err; r.readAsDataURL(blob); });
+function atualizar() {
+  const semBrinco = espAtual() === "Equino" || espAtual() === "Ovino";
+  const brinco = semBrinco ? (S.fotoAnimal ? ($("in-brinco").value.trim() || "Foto") : "") : $("in-brinco").value.trim();
+  const peso = parseFloat(String($("in-peso").value).replace(",", "."));
+  const med = acharMed($("in-med").value);
+  const esp = espAtual();
+  const faz = $("in-faz").value;
+  $("sb-form").hidden = $("in-med").value !== SEM_BULA;
+  const pesoOk = peso >= 1 && peso <= 1500;
+  $("st-peso").textContent = $("in-peso").value && !pesoOk ? "Peso fora do normal. Confira (1 a 1500 kg)." : "";
+  $("st-peso").className = "status bad";
+  $("s1").classList.toggle("done", !!brinco && !!faz); $("s2").classList.toggle("done", pesoOk && !!esp); $("s3").classList.toggle("done", !!med);
+  const box = $("resultado"); box.replaceChildren();
+  if (!faz) { box.append(el("div", { class: "status", text: "Escolha a fazenda no passo 1." })); $("s4").classList.remove("done"); S.atual = null; return; }
+  if (!brinco || !esp || !pesoOk || !med) { box.append(el("div", { class: "status", text: brinco && esp && pesoOk && $("in-med").value === SEM_BULA ? "Preencha o nome e a via do remédio no passo 3." : (semBrinco && !S.fotoAnimal ? "Tire a foto do animal no passo 1." : "Preencha brinco, espécie, peso e medicamento para ver a dose.") })); $("s4").classList.remove("done"); S.atual = null; return; }
+  const fora = med.semBula ? (med.lida && !indicado(med, esp)) : !indicado(med, esp);
+  const calc = fora ? null : calcular(med, peso, esp);
+  const wrap = el("div", { style: "display:grid;gap:12px" });
+  if (med.semBula && med.lida && calc) wrap.append(el("div", { class: "alert warn", text: `Dose calculada a partir da bula lida pela foto. Confira com a bula antes de aplicar.` }));
+  if (med.semBula && !calc && !fora) wrap.append(el("div", { class: "alert bad", text: `Não consegui tirar a dose da bula de ${med.nome}. Tire outra foto da parte da dose, ou digite a dose do veterinário.` }));
+  if (fora) {
+    wrap.append(el("div", { class: "alert bad", text: `Atenção: a bula de ${med.nome} não indica para ${esp.toLowerCase()} (indicado para: ${med.esp}). Só aplique com orientação do veterinário. Digite a dose que ele indicou e confirme com ele a carência, porque a mostrada abaixo é a de outra espécie.` }));
+  }
+  if (calc) {
+    wrap.append(el("div", { class: "dose" },
+      el("span", { class: "lbl", text: `${semBrinco ? "Animal" : "Brinco"} ${brinco} · ${esp} · ${fmt(peso, peso % 1 ? 1 : 0)} kg · ${med.nome}` }),
+      el("span", { class: "val", text: `${fmt(calc.dose, calc.casas)} ${med.unid}` }),
+      el("span", { class: "via", text: "Via: " + med.via })));
+    if (tts) {
+      const unidFala = med.unid === "g" ? "gramas" : med.unid === "mL" ? "mililitros" : med.unid;
+      const frase = `${semBrinco ? "" : "Brinco " + brinco + ". "}Aplicar ${fmt(calc.dose, calc.casas)} ${unidFala} de ${med.nome}. Via ${med.via}.` + (calc.locais ? ` Dividir em ${calc.locais} pontos de aplicação.` : "");
+      const bo = el("button", { class: "btn ouvir", type: "button", text: "Ouvir a dose" });
+      bo.addEventListener("click", () => { tts.speak(frase, { language: "pt-BR" }).catch((e) => { if (e && e.code === "not_granted") bo.hidden = true; }); });
+      wrap.append(bo);
+    }
+  } else {
+    if (!fora && !med.semBula) wrap.append(el("div", { class: "alert warn", text: "Este produto não tem dose por peso na bula. Leia a dose abaixo e digite quanto vai aplicar." }));
+    wrap.append(el("div", { class: "dose" }, el("span", { class: "lbl", text: med.semBula && !med.lida ? `${semBrinco ? "Animal" : "Brinco"} ${brinco} · ${esp} · ${fmt(peso, peso % 1 ? 1 : 0)} kg` : "Dose da bula" }), el("span", { class: "via", text: med.semBula && !med.lida ? med.nome : med.dose }), el("span", { text: "Via: " + med.via })));
+    const lab = el("label", { for: "in-dose-manual", text: "Dose que vai aplicar (mL ou como diz a bula)" });
+    const inp = el("input", { id: "in-dose-manual", type: "text", inputmode: "decimal", placeholder: "Ex.: 10 mL" });
+    inp.value = S.doseManual || ""; inp.addEventListener("input", () => { S.doseManual = inp.value; btnGravar(); });
+    wrap.append(lab, inp);
+  }
+  if (fora || med.semBula) {
+    const iv = el("input", { id: "in-vet", type: "text", autocomplete: "off", placeholder: "Nome do veterinário" });
+    iv.value = S.vet || ""; iv.addEventListener("input", () => { S.vet = iv.value; });
+    wrap.append(el("label", { for: "in-vet", text: "Quem indicou (opcional)" }), iv);
+  }
+  (calc ? calc.avisos : med.aviso && !med.kgEsp ? [med.aviso] : []).forEach((a) => wrap.append(el("div", { class: "alert warn", text: a })));
+  const hoje = new Date();
+  const cA = carenciaPara(med.carAbate, esp), cL = carenciaPara(med.carLeite, esp);
+  const lib = liberacao(cA, hoje), libL = liberacao(cL, hoje);
+  wrap.append(el("dl", { class: "facts" },
+    el("dt", { text: "Indicado para" }), el("dd", { text: med.esp }),
+    ...(med.prot ? [el("dt", { text: "Protocolo da fazenda" }), el("dd", { text: med.prot })] : []),
+    el("dt", { text: "Dose na bula" }), el("dd", { text: med.dose }),
+    el("dt", { text: "Carência abate" }), el("dd", { text: cA + (lib ? ` (liberado em ${dataBR(lib)})` : "") }),
+    el("dt", { text: "Carência leite" }), el("dd", { text: cL + (libL ? ` (liberado em ${dataBR(libL)})` : "") }),
+    el("dt", { text: "Fonte" }), el("dd", { text: med.fonte })));
+  if (/proibid/i.test(cL) && esp !== "Equino") wrap.append(el("div", { class: "alert bad", text: "Não usar em vaca em lactação (leite proibido pela bula)." }));
+
+  const chk = el("input", { type: "checkbox", id: "in-conferi" }); chk.checked = S.conferido;
+  chk.addEventListener("change", () => { S.conferido = chk.checked; btnGravar(); });
+  if (/proibid/i.test(cA)) wrap.append(el("div", { class: "alert bad", text: `Atenção: animal tratado fica proibido para consumo (${cA}).` }));
+  wrap.append(el("label", { class: "check", for: "in-conferi" }, chk, el("span", { text: "Conferi o brinco, o medicamento e a dose antes de aplicar." })));
+  const b = el("button", { class: "btn primary big", id: "btn-gravar", type: "button", text: "Gravar aplicação" });
+  b.addEventListener("click", gravar);
+  wrap.append(b);
+  box.append(wrap);
+  S.atual = { brinco, esp, peso, med, calc, cA, fora, semBula: !!med.semBula };
+  $("s4").classList.add("done");
+  btnGravar();
+}
+function btnGravar() {
+  const b = $("btn-gravar"); if (!b || !S.atual) return;
+  const okDose = S.atual.calc || (S.doseManual && S.doseManual.trim());
+  b.disabled = !(S.conferido && okDose);
+}
+
+async function gravar() {
+  const a = S.atual; if (!a) return;
+  const agora = new Date();
+  const lib = liberacao(a.cA, agora);
+  const rec = {
+    brinco: a.brinco, especie: a.esp, peso: a.peso, medicamento: a.med.nome, principio: a.med.pa,
+    dose: a.calc ? a.calc.dose : null, doseTexto: a.calc ? `${fmt(a.calc.dose, a.calc.casas)} ${a.med.unid}` : String(S.doseManual).trim().slice(0, 40),
+    unidade: a.med.unid, via: a.med.via, calculada: !!a.calc,
+    carenciaAbate: a.cA || "", foraDaBula: !!a.fora, semBula: !!a.semBula, bulaPorFoto: !!(a.semBula && a.med.lida), indicadoPor: a.fora || a.semBula ? String(S.vet || "").trim().slice(0, 60) : "", liberadoAbate: lib ? lib.toISOString() : null,
+    quando: agora.toISOString(), por: null, fazenda: $("in-faz").value,
+  };
+  const b = $("btn-gravar"); b.disabled = true; b.textContent = "Gravando…";
+  try {
+    rec.por = funcionario();
+    rec.idLocal = novoId();
+    if (a.esp === "Equino" || a.esp === "Ovino") rec.identificacao = "Foto do animal";
+    if (S.fotoAnimal && rec.identificacao) rec.fotoBase64 = await paraBase64(S.fotoAnimal);
+    else if (S.fotoBrinco && !rec.identificacao) rec.fotoBase64 = await paraBase64(await reduzirPara(S.fotoBrinco, 900));
+    if (a.semBula && S.fotosBula.length) {
+      if (S.fotosBulaLinks && !S.fotosBulaLinks.startsWith("ref:")) rec.fotosBulaLinks = S.fotosBulaLinks;
+      else if (S.fotosBulaLinks) rec.refFotosBula = S.fotosBulaLinks.slice(4);
+      else { rec.fotosBulaBase64 = await Promise.all(S.fotosBula.map(paraBase64)); S.fotosBulaLinks = "ref:" + rec.idLocal; }
+    }
+    await filaPor({ tipo: "gravar", id: rec.idLocal, dados: rec });
+    const vis = { ...rec, id: rec.idLocal, pendente: true }; delete vis.fotoBase64; delete vis.fotosBulaBase64;
+    registros = [vis, ...registros]; renderHist();
+    if (a.semBula && $("in-med").value === SEM_BULA && $("sb-salvar").checked && !EXTRAS.some((x) => x.nome.toLowerCase() === a.med.nome.toLowerCase())) {
+      const prod = { ...medParaSalvar(a.med), criadoEm: rec.quando, fotosBula: S.fotosBulaLinks && !S.fotosBulaLinks.startsWith("ref:") ? S.fotosBulaLinks : "" };
+      try {
+        await filaPor({ tipo: "remedio", id: novoId(), dados: prod, refFotosBula: S.fotosBulaLinks && S.fotosBulaLinks.startsWith("ref:") ? S.fotosBulaLinks.slice(4) : "" });
+        if (!EXTRAS.some((x) => x.nome.toLowerCase() === prod.nome.toLowerCase())) EXTRAS = [...EXTRAS, extraParaMed(prod)];
+        $("in-med").value = ""; preencherSelect(); $("in-med").value = prod.nome;
+        S.fotosBula = []; S.bula = null; $("sb-thumbs").replaceChildren(); $("btn-ler-bula").disabled = true; $("bula-doses").hidden = true; ["sb-nome", "sb-via", "sb-car", "sb-leite"].forEach((id) => ($(id).value = ""));
+      } catch { toast("A aplicação foi gravada, mas o remédio não foi salvo na lista."); }
+    }
+    toast(`Gravado: ${rec.identificacao ? "animal" : "brinco"} ${rec.brinco}, ${rec.doseTexto} de ${rec.medicamento}` + (navigator.onLine ? "" : ". Vai para a planilha quando tiver sinal."));
+    sincronizar();
+    // próximo animal: mantém medicamento, limpa brinco e peso
+    $("in-brinco").value = ""; $("in-peso").value = ""; $("img-brinco").hidden = true; $("img-animal").hidden = true; S.fotoAnimal = null; S.fotoBrinco = null; $("st-animal").className = "status"; $("st-animal").textContent = "Próximo animal: tire a foto do animal."; S.conferido = false; S.doseManual = ""; S.vet = "";
+    $("st-brinco").className = "status"; $("st-brinco").textContent = "Próximo animal: tire a foto do brinco.";
+    atualizar(); window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) {
+    b.disabled = false; b.textContent = "Gravar aplicação";
+    toast("Não gravou no celular. Tente de novo.");
+  }
+}
+
+// ===== Histórico =====
+function renderHist() {
+  const q = $("busca").value.trim().toLowerCase();
+  const lista = $("lista"); lista.replaceChildren();
+  const fil = registros.filter((r) => !q || String(r.brinco).toLowerCase().includes(q) || String(r.medicamento).toLowerCase().includes(q));
+  const np = registros.filter((r) => r.pendente).length;
+  $("st-hist").textContent = (np ? `${np} esperando sinal para ir à planilha. ` : "") + `${fil.length} aplicação(ões)` + (q ? " encontradas." : " registradas.");
+  if (!fil.length) { lista.append(el("div", { class: "empty", text: q ? "Nada encontrado para essa busca." : "Nenhuma aplicação gravada ainda. Use a aba Aplicar e toque em “Gravar aplicação”." })); return; }
+  fil.forEach((r) => {
+    const d = new Date(r.quando);
+    const del = el("button", { class: "btn", type: "button", text: "Anular", style: "min-height:36px;padding:4px 10px;font-size:.85rem" });
+    del.addEventListener("click", async () => {
+      if (del.dataset.c !== "1") { del.dataset.c = "1"; del.textContent = "Confirmar"; setTimeout(() => { del.dataset.c = ""; del.textContent = "Anular"; }, 4000); return; }
+      try {
+        if (r.pendente && await filaTirar(r.id)) {} else await filaPor({ tipo: "anular", id: novoId(), dados: r.id });
+        registros = registros.filter((x) => x.id !== r.id); renderHist(); salvarCache(); sincronizar();
+        toast("Registro anulado. Na planilha ele fica marcado como ANULADO.");
+      } catch { toast("Não foi possível apagar."); }
+    });
+    lista.append(el("div", { class: "rec" },
+      el("span", { class: "b", text: (r.pendente ? "⏳ " : "") + r.brinco }),
+      el("span", { class: "m", text: r.medicamento }),
+      el("span", { class: "d", text: r.doseTexto }),
+      el("span", { class: "s", text: (r.semBula ? (r.bulaPorFoto ? "BULA LIDA POR FOTO" : "SEM BULA") + (r.indicadoPor ? " (indicado por " + r.indicadoPor + ")" : "") + " · " : "") + (r.foraDaBula ? "FORA DA BULA" + (r.indicadoPor ? " (indicado por " + r.indicadoPor + ")" : "") + " · " : "") + (r.fazenda ? r.fazenda + " · " : "") + `${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${r.especie ? r.especie + " · " : ""}${fmt(+r.peso, r.peso % 1 ? 1 : 0)} kg · ${r.via}` + (r.liberadoAbate ? ` · abate liberado ${dataBR(new Date(r.liberadoAbate))}` : "") }),
+      el("span", { style: "grid-column:1 / 4;justify-self:end;display:flex;gap:8px;align-items:center" },
+        /^https:\/\//.test(r.foto || "") ? el("a", { href: r.foto, target: "_blank", rel: "noopener", text: "Ver foto" }) : null, del)));
+  });
+}
+async function baixarCSV() {
+  if (!registros.length) { toast("Não há registros para baixar."); return; }
+  const cab = ["Data", "Hora", "Brinco", "Espécie", "Peso (kg)", "Medicamento", "Princípio ativo", "Dose", "Via", "Dose calculada pelo app", "Carência abate", "Abate liberado em", "Fora da bula", "Sem bula no app", "Indicado por", "Fazenda"];
+  const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const linhas = registros.map((r) => { const d = new Date(r.quando); return [dataBR(d), d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), r.brinco, r.especie || "", String(r.peso).replace(".", ","), r.medicamento, r.principio, r.doseTexto, r.via, r.calculada ? "Sim" : "Não", r.carenciaAbate, r.liberadoAbate ? dataBR(new Date(r.liberadoAbate)) : "", r.foraDaBula ? "Sim" : "Não", r.semBula ? "Sim" : "Não", r.indicadoPor || "", r.fazenda || ""].map(esc).join(";"); });
+  const csv = "﻿" + cab.map(esc).join(";") + "\n" + linhas.join("\n");
+  try {
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = el("a", { href: url, download: `aplicacoes-${new Date().toISOString().slice(0, 10)}.csv` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch { toast("Não foi possível baixar. O histórico completo está na planilha Google da fazenda."); }
+}
+
+// ===== Abas e início =====
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  ["aplicar", "hist", "meds"].forEach((v) => ($("v-" + v).hidden = v !== b.dataset.view));
+}));
+$("btn-foto-brinco").addEventListener("click", () => $("f-brinco").click());
+$("btn-foto-animal").addEventListener("click", () => $("f-animal").click());
+$("f-animal").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) fotoAnimal(f); e.target.value = ""; });
+$("btn-foto-med").addEventListener("click", () => $("f-med").click());
+$("f-brinco").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) lerBrinco(f); e.target.value = ""; });
+$("f-med").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) lerMedicamento(f); e.target.value = ""; });
+["in-brinco", "in-peso"].forEach((id) => $(id).addEventListener("input", atualizar));
+$("in-med").addEventListener("change", () => { $("sugestoes").hidden = true; $("st-med").className = "status"; $("st-med").textContent = "Escolhido na lista. Confira com o frasco."; atualizar(); });
+$("busca").addEventListener("input", renderHist);
+["sb-nome", "sb-via", "sb-car", "sb-leite"].forEach((id) => $(id).addEventListener("input", atualizar));
+$("btn-foto-bula").addEventListener("click", () => $("f-bula").click());
+$("f-bula").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (S.fotosBula.length >= 4) { toast("Já tem 4 fotos. Toque em “Ler a bula e calcular”."); return; }
+  const blob = await reduzir(f); S.fotosBula.push(blob); S.fotosBulaLinks = "";
+  $("sb-thumbs").append(el("img", { src: URL.createObjectURL(blob), alt: "Foto da bula " + S.fotosBula.length }));
+  $("btn-ler-bula").disabled = false;
+  $("st-bula").className = "status"; $("st-bula").textContent = `${S.fotosBula.length} foto(s). Pode tirar mais ou tocar em “Ler a bula e calcular”.`;
+});
+$("btn-ler-bula").addEventListener("click", lerBula);
+document.querySelectorAll('input[name="esp"]').forEach((r) => r.addEventListener("change", () => {
+  try { localStorage.setItem("dose_especie", r.value); } catch {}
+  ajustarIdentificacao();
+  const m = acharMed($("in-med").value);
+  montarSelect();
+  if (m && !m.semBula && !indicado(m, r.value)) { $("st-med").className = "status bad"; $("st-med").textContent = `Atenção: a bula de ${m.nome} não indica para ${r.value.toLowerCase()}.`; }
+  atualizar();
+}));
+$("btn-csv").addEventListener("click", baixarCSV);
+try { const e0 = localStorage.getItem("dose_especie"); const r0 = e0 && document.querySelector(`input[name="esp"][value="${e0}"]`); if (r0) r0.checked = true; } catch {}
+preencherSelect();
+ajustarIdentificacao();
+BULAS = Array.isArray(window.BULAS_DADOS) ? window.BULAS_DADOS.map(converterBula) : [];
+{ const v = $("in-med").value; preencherSelect(); $("in-med").value = v; }
+$("in-func").value = funcionario();
+$("in-faz").value = fazenda();
+$("in-faz").addEventListener("change", () => { try { localStorage.setItem("dose_fazenda", $("in-faz").value); } catch {} atualizar(); });
+$("in-func").addEventListener("input", () => { try { localStorage.setItem("dose_funcionario", $("in-func").value.trim()); } catch {} });
+
+// ===== Início: abre na hora com o que está guardado no celular; atualiza quando tiver sinal =====
+async function aplicarDados(d) {
+  if (d.bulas && d.bulas.length) BULAS = d.bulas.map(converterBula).filter((m) => m.nome);
+  if (d.remedios) EXTRAS = d.remedios.map(extraParaMed);
+  const v = $("in-med").value; preencherSelect(); $("in-med").value = v; $("sb-form").hidden = v !== SEM_BULA;
+}
+async function juntarPendentes(lista) {
+  let fila = []; try { fila = await filaTodos(); } catch {}
+  const anulados = new Set(fila.filter((x) => x.tipo === "anular").map((x) => x.dados));
+  const pend = fila.filter((x) => x.tipo === "gravar").reverse().map((x) => { const v = { ...x.dados, id: x.id, pendente: true }; delete v.fotoBase64; delete v.fotosBulaBase64; return v; });
+  return [...pend, ...lista.filter((r) => !anulados.has(r.id) && !pend.some((p) => p.id === r.id))];
+}
+async function atualizarDoServidor() {
+  if (!navigator.onLine) return;
+  await sincronizar();
+  try {
+    const d = await servidor("carregar");
+    try { localStorage.setItem("dose_cache_bulas", JSON.stringify({ bulas: d.bulas || [], remedios: d.remedios || [] })); } catch {}
+    await aplicarDados(d);
+    registros = await juntarPendentes(d.aplicacoes || []);
+    salvarCache(); renderHist();
+  } catch (e) {}
+}
+(async () => {
+  // 1) o que já está no celular
+  let guard = null; try { guard = JSON.parse(localStorage.getItem("dose_cache_bulas") || "null"); } catch {}
+  if (!guard || !guard.bulas || !guard.bulas.length) {
+    try { guard = { bulas: await (await fetch("bulas.json")).json(), remedios: (guard && guard.remedios) || [] }; } catch {}
+  }
+  if (guard) await aplicarDados(guard);
+  let regs = []; try { regs = JSON.parse(localStorage.getItem("dose_cache_reg") || "[]"); } catch {}
+  registros = await juntarPendentes(regs);
+  renderHist();
+  mostrarSinal((registros.filter((r) => r.pendente)).length);
+  // 2) com sinal: manda a fila e busca a planilha
+  atualizarDoServidor();
+})();
+window.addEventListener("online", () => atualizarDoServidor());
+window.addEventListener("offline", () => mostrarSinal(registros.filter((r) => r.pendente).length));
+setInterval(() => { if (navigator.onLine) sincronizar(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.onLine) sincronizar(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+renderHist();
+</script>
+</body>
+</html>
